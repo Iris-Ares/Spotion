@@ -49,9 +49,11 @@ struct SessionEntity: AppEntity, IndexedEntity {
         let image: DisplayRepresentation.Image = if let png = AgentIconProvider.shared.thumbnailPNG(for: agent) {
             .init(data: png)
         } else {
-            .init(systemName: agent == .codex
-                ? "chevron.left.forwardslash.chevron.right"
-                : "asterisk.circle")
+            .init(systemName: switch agent {
+            case .codex: "chevron.left.forwardslash.chevron.right"
+            case .claude: "asterisk.circle"
+            case .copilot: "terminal"
+            })
         }
         var labels: [String] = []
         if isArchived { labels.append("Archived") }

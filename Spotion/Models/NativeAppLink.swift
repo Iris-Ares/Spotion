@@ -14,6 +14,7 @@ enum NativeAppLink {
         return switch agent {
         case .codex: URL(string: "codex://threads/\(sessionID)")
         case .claude: URL(string: "claude://resume?session=\(sessionID)")
+        case .copilot: nil
         }
     }
 
@@ -28,6 +29,7 @@ enum NativeAppLink {
         switch agent {
         case .codex: "codex"
         case .claude: "claude"
+        case .copilot: "copilot-cli"
         }
     }
 
@@ -36,6 +38,7 @@ enum NativeAppLink {
         switch agent {
         case .codex: "Codex（ChatGPT）桌面版"
         case .claude: "Claude 桌面版"
+        case .copilot: "GitHub Copilot CLI"
         }
     }
 }

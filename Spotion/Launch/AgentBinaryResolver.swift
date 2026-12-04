@@ -52,6 +52,11 @@ struct AgentBinaryResolver: Sendable {
         let known: [String] = switch agent {
         case .codex: ["/Applications/ChatGPT.app/Contents/Resources/codex"]
         case .claude: ["\(homeDirectory)/.local/bin/claude"]
+        case .copilot: [
+            "/opt/homebrew/bin/copilot",
+            "/usr/local/bin/copilot",
+            "\(homeDirectory)/.local/bin/copilot",
+        ]
         }
         let common = [
             "/opt/homebrew/bin", "/usr/local/bin",
@@ -76,7 +81,11 @@ struct AgentBinaryResolver: Sendable {
     }
 
     private static func configuredOverride(_ agent: AgentKind) -> String? {
-        agent == .codex ? SpotionSettings.codexPathOverride : SpotionSettings.claudePathOverride
+        switch agent {
+        case .codex: SpotionSettings.codexPathOverride
+        case .claude: SpotionSettings.claudePathOverride
+        case .copilot: SpotionSettings.copilotPathOverride
+        }
     }
 
     private static func isExecutable(_ path: String) -> Bool {
