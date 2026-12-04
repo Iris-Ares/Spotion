@@ -14,6 +14,7 @@ struct StoreStats: Sendable {
     var archivedCodexCount = 0
     var archiveConflicts = 0
     var claudeCount = 0
+    var copilotCount = 0
     var parseFailures = 0
     /// Records eligible for Spotlight after Spotion-only policies (hidden…).
     var visibleCount = 0
@@ -61,6 +62,7 @@ actor SessionStore {
     private let codexScanner: CodexScanner?
     private let archivedCodexScanner: CodexScanner?
     private let claudeScanner: ClaudeScanner?
+    private let copilotScanner: CopilotScanner?
     private var hiddenSessions: HiddenSessionStore
     private var hiddenStateRuntimeError: String?
     private var projectExclusions: ProjectExclusionStore
@@ -95,6 +97,7 @@ actor SessionStore {
         codexScanner: CodexScanner?,
         archivedCodexScanner: CodexScanner? = nil,
         claudeScanner: ClaudeScanner?,
+        copilotScanner: CopilotScanner? = nil,
         historyWindow: SpotlightHistoryWindow = .all,
         now: Date = Date(),
         pinnedSessionsURL: URL? = nil,
@@ -105,6 +108,7 @@ actor SessionStore {
         self.codexScanner = codexScanner
         self.archivedCodexScanner = archivedCodexScanner
         self.claudeScanner = claudeScanner
+        self.copilotScanner = copilotScanner
         hiddenSessions = HiddenSessionStore(
             url: hiddenSessionsURL
                 ?? cacheURL.deletingLastPathComponent().appendingPathComponent("hidden-sessions-v1.json"))
@@ -317,6 +321,7 @@ actor SessionStore {
                 ($0 as any SessionScanner, enabledAgents.contains(.codex) && includeArchivedCodex)
             },
             claudeScanner.map { ($0 as any SessionScanner, enabledAgents.contains(.claude)) },
+            copilotScanner.map { ($0 as any SessionScanner, enabledAgents.contains(.copilot)) },
         ].compactMap { $0 }
 
         for descriptor in scanners {
@@ -536,6 +541,7 @@ actor SessionStore {
             archivedCodexCount: records.values.count(where: { $0.agent == .codex && $0.isArchived }),
             archiveConflicts: archiveConflictIDs.count,
             claudeCount: records.values.count(where: { $0.agent == .claude }),
+            copilotCount: records.values.count(where: { $0.agent == .copilot }),
             parseFailures: cache.entries.values.count(where: { $0.record == nil }),
             visibleCount: eligibleIDs.count,
             totalCount: records.count,
@@ -703,6 +709,7 @@ actor SessionStore {
         let raw: String? = switch record.agent {
         case .codex: cache.codexTitles[record.sessionID] ?? record.firstPrompt
         case .claude: record.fallbackTitle ?? record.firstPrompt
+        case .copilot: record.fallbackTitle ?? record.firstPrompt
         }
         let sanitized = raw?.titleSanitized ?? ""
         return sanitized.isEmpty ? record.projectName : sanitized
@@ -926,7 +933,7 @@ actor SessionStore {
     func scanReport() -> String {
         var lines = [
             "Spotion scan report",
-            "codex=\(lastStats.codexCount) topLevelCodex=\(lastStats.codexTopLevelCount) subagentCodex=\(lastStats.codexSubagentCount) unrecognizedCodex=\(lastStats.codexUnrecognizedProvenanceCount) archivedCodex=\(lastStats.archivedCodexCount) archiveConflicts=\(lastStats.archiveConflicts) claude=\(lastStats.claudeCount) parseFailures=\(lastStats.parseFailures)",
+            "codex=\(lastStats.codexCount) topLevelCodex=\(lastStats.codexTopLevelCount) subagentCodex=\(lastStats.codexSubagentCount) unrecognizedCodex=\(lastStats.codexUnrecognizedProvenanceCount) archivedCodex=\(lastStats.archivedCodexCount) archiveConflicts=\(lastStats.archiveConflicts) claude=\(lastStats.claudeCount) copilot=\(lastStats.copilotCount) parseFailures=\(lastStats.parseFailures)",
             "indexedIDs=\(cache.indexedIDs.count) lastRefresh=\(lastStats.lastRefresh.map(String.init(describing:)) ?? "never")",
             "",
         ]

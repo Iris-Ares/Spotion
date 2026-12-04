@@ -61,6 +61,8 @@ final class TerminalLauncher: Sendable {
             "cd \(q(cwd)) && exec \(q(binary)) --cd \(q(cwd)) -- \(q(prompt))"
         case .claude:
             "cd \(q(cwd)) && exec \(q(binary)) -- \(q(prompt))"
+        case .copilot:
+            throw LaunchError(message: "Spotion 暂不支持从 Quick Create 新建 Copilot CLI 会话。")
         }
         try await launch(shellCommand: command)
     }

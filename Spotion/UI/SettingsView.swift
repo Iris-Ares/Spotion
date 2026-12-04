@@ -19,6 +19,7 @@ struct SettingsView: View {
 private struct GeneralSettingsTab: View {
     @State private var codexEnabled = SpotionSettings.enabledAgents.contains(.codex)
     @State private var claudeEnabled = SpotionSettings.enabledAgents.contains(.claude)
+    @State private var copilotEnabled = SpotionSettings.enabledAgents.contains(.copilot)
     @State private var codexTarget = SpotionSettings.launchTarget(for: .codex)
     @State private var claudeTarget = SpotionSettings.launchTarget(for: .claude)
     @State private var terminal = SpotionSettings.terminal
@@ -35,6 +36,11 @@ private struct GeneralSettingsTab: View {
                     .onChange(of: codexEnabled) { applyAgents() }
                 Toggle("Claude Code 会话（~/.claude）", isOn: $claudeEnabled)
                     .onChange(of: claudeEnabled) { applyAgents() }
+                Toggle("GitHub Copilot CLI 会话（Beta，~/.copilot/session-state）", isOn: $copilotEnabled)
+                    .onChange(of: copilotEnabled) { applyAgents() }
+                Text("Copilot 索引为实验功能：仅扫描本机 session-state 记录，通过终端 `copilot --resume` 打开，不会读取 session-store.db 或云端会话。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("打开方式") {
                 Picker("Codex 会话", selection: $codexTarget) {
@@ -112,6 +118,7 @@ private struct GeneralSettingsTab: View {
         switch agent {
         case .codex: codexTarget
         case .claude: claudeTarget
+        case .copilot: .cli
         }
     }
 
@@ -125,6 +132,7 @@ private struct GeneralSettingsTab: View {
         var agents = Set<AgentKind>()
         if codexEnabled { agents.insert(.codex) }
         if claudeEnabled { agents.insert(.claude) }
+        if copilotEnabled { agents.insert(.copilot) }
         SpotionSettings.enabledAgents = agents
         Task { await AppCoordinator.shared.agentToggled() }
     }
@@ -147,6 +155,7 @@ private struct GeneralSettingsTab: View {
 private struct AdvancedSettingsTab: View {
     @State private var codexPath = SpotionSettings.codexPathOverride ?? ""
     @State private var claudePath = SpotionSettings.claudePathOverride ?? ""
+    @State private var copilotPath = SpotionSettings.copilotPathOverride ?? ""
     @State private var defaultDir = SpotionSettings.defaultNewSessionDir
     @State private var savedProjects: [SavedProject] = []
     @State private var savedProjectMessage: String?
@@ -158,6 +167,8 @@ private struct AdvancedSettingsTab: View {
                     .onChange(of: codexPath) { SpotionSettings.codexPathOverride = codexPath }
                 TextField("claude", text: $claudePath, prompt: Text("~/.local/bin/claude"))
                     .onChange(of: claudePath) { SpotionSettings.claudePathOverride = claudePath }
+                TextField("copilot", text: $copilotPath, prompt: Text("/opt/homebrew/bin/copilot"))
+                    .onChange(of: copilotPath) { SpotionSettings.copilotPathOverride = copilotPath }
             }
             Section("Quick Create 默认目录（未选 Project 参数时）") {
                 TextField("目录", text: $defaultDir)

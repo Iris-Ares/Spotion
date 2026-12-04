@@ -14,6 +14,7 @@ final class UIState {
     var archivedCodexCount = 0
     var archiveConflicts = 0
     var claudeCount = 0
+    var copilotCount = 0
     var parseFailures = 0
     var lastIndexed: Date?
     var lastError: String?
@@ -65,6 +66,7 @@ final class AppCoordinator {
             codexScanner: CodexScanner(),
             archivedCodexScanner: CodexScanner(source: .archived),
             claudeScanner: ClaudeScanner(),
+            copilotScanner: CopilotScanner(),
             historyWindow: SpotionSettings.spotlightHistoryWindow,
             pinnedSessionsURL: appSupport.appendingPathComponent("pinned-sessions-v1.json"),
             aliasesURL: appSupport.appendingPathComponent("session-aliases-v1.json"),
@@ -309,6 +311,7 @@ final class AppCoordinator {
         uiState.archivedCodexCount = stats.archivedCodexCount
         uiState.archiveConflicts = stats.archiveConflicts
         uiState.claudeCount = stats.claudeCount
+        uiState.copilotCount = stats.copilotCount
         uiState.parseFailures = stats.parseFailures
         uiState.visibleCount = stats.visibleCount
         uiState.totalCount = stats.totalCount
@@ -322,8 +325,8 @@ final class AppCoordinator {
         uiState.availableProjects = await store.distinctProjects()
         if !diff.isEmpty {
             NSLog(
-                "Spotion refresh: codex=%d claude=%d failures=%d upserts=%d deletes=%d in %.1fs",
-                stats.codexCount, stats.claudeCount, stats.parseFailures,
+                "Spotion refresh: codex=%d claude=%d copilot=%d failures=%d upserts=%d deletes=%d in %.1fs",
+                stats.codexCount, stats.claudeCount, stats.copilotCount, stats.parseFailures,
                 diff.upserts.count, diff.deletedIDs.count, Date().timeIntervalSince(started)
             )
         }
@@ -508,6 +511,10 @@ final class AppCoordinator {
     }
 
     private func dispatch(_ record: SessionRecord) async throws -> LaunchDestination {
+        if record.agent == .copilot {
+            try await TerminalLauncher.shared.resume(record)
+            return .terminal(SpotionSettings.terminal)
+        }
         switch SpotionSettings.launchTarget(for: record.agent) {
         case .cli:
             try await TerminalLauncher.shared.resume(record)

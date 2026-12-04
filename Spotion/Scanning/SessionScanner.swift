@@ -7,6 +7,7 @@ enum SessionWatchPaths {
             home.appendingPathComponent(".codex/archived_sessions").path,
             home.appendingPathComponent(".codex/session_index.jsonl").path,
             home.appendingPathComponent(".claude/projects").path,
+            home.appendingPathComponent(".copilot/session-state").path,
         ]
     }
 }

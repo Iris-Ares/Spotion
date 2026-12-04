@@ -41,7 +41,7 @@ enum SpotionSettings {
     static var enabledAgents: Set<AgentKind> {
         get {
             guard let raw = d.array(forKey: "enabledAgents") as? [String] else {
-                return Set(AgentKind.allCases)
+                return AgentKind.defaultIndexed
             }
             return Set(raw.compactMap(AgentKind.init(rawValue:)))
         }
@@ -76,6 +76,11 @@ enum SpotionSettings {
     static var claudePathOverride: String? {
         get { nonEmpty(d.string(forKey: "claudePathOverride")) }
         set { d.set(newValue, forKey: "claudePathOverride") }
+    }
+
+    static var copilotPathOverride: String? {
+        get { nonEmpty(d.string(forKey: "copilotPathOverride")) }
+        set { d.set(newValue, forKey: "copilotPathOverride") }
     }
 
     /// Default working directory for Quick Create when no project is chosen

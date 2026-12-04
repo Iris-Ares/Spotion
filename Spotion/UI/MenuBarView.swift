@@ -84,6 +84,7 @@ struct MenuBarView: View {
 
     private var statsLine: String {
         var line = "Codex \(state.codexCount) · Claude \(state.claudeCount)"
+        if state.copilotCount > 0 { line += " · Copilot \(state.copilotCount)" }
         if state.archivedCodexCount > 0 { line += " · Archived \(state.archivedCodexCount)" }
         if state.codexSubagentCount > 0 { line += " · Subagents \(state.codexSubagentCount)" }
         if state.codexUnrecognizedProvenanceCount > 0 {

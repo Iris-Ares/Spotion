@@ -12,6 +12,15 @@ enum SessionLaunchCommand {
         }
     }
 
+    struct UnsupportedOperationError: LocalizedError, Equatable {
+        var agent: AgentKind
+        var operation: String
+
+        var errorDescription: String? {
+            "\(agent.displayName) 不支持 \(operation)。"
+        }
+    }
+
     static func resume(
         _ record: SessionRecord,
         binary: String,
@@ -30,6 +39,9 @@ enum SessionLaunchCommand {
             // process cwd, so a missing directory cannot safely fall back.
             guard let cwd else { throw MissingDirectoryError(path: record.cwd) }
             return "cd \(q(cwd)) && exec \(q(binary)) --resume \(q(record.sessionID))"
+        case .copilot:
+            guard let cwd else { throw MissingDirectoryError(path: record.cwd) }
+            return "cd \(q(cwd)) && exec \(q(binary)) --resume=\(q(record.sessionID))"
         }
     }
 
@@ -50,6 +62,8 @@ enum SessionLaunchCommand {
             // Long-option assignment keeps a leading-dash identifier bound to
             // --resume instead of letting the CLI reinterpret it as an option.
             return "cd \(q(cwd)) && exec \(q(binary)) --resume=\(q(record.sessionID)) --fork-session"
+        case .copilot:
+            throw UnsupportedOperationError(agent: .copilot, operation: "fork")
         }
     }
 
