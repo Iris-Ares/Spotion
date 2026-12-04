@@ -46,14 +46,15 @@ struct SessionEntity: AppEntity, IndexedEntity {
     var displayRepresentation: DisplayRepresentation {
         // Same artwork as the Spotlight thumbnail (agent app icon → Spotion
         // icon); the symbol is a last resort when no bitmap could be rendered.
+        let fallbackSymbol: String = switch agent {
+        case .codex: "chevron.left.forwardslash.chevron.right"
+        case .claude: "asterisk.circle"
+        case .copilot: "terminal"
+        }
         let image: DisplayRepresentation.Image = if let png = AgentIconProvider.shared.thumbnailPNG(for: agent) {
             .init(data: png)
         } else {
-            .init(systemName: switch agent {
-            case .codex: "chevron.left.forwardslash.chevron.right"
-            case .claude: "asterisk.circle"
-            case .copilot: "terminal"
-            })
+            .init(systemName: fallbackSymbol)
         }
         var labels: [String] = []
         if isArchived { labels.append("Archived") }

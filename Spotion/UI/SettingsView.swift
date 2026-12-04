@@ -118,6 +118,7 @@ private struct GeneralSettingsTab: View {
         switch agent {
         case .codex: codexTarget
         case .claude: claudeTarget
+        case .copilot: .cli
         }
     }
 
