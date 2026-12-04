@@ -43,7 +43,7 @@ import Testing
         return eventsURL
     }
 
-    private func scanner(home: URL) -> CopilotScanner {
+    private func makeScanner(home: URL) -> CopilotScanner {
         CopilotScanner(copilotHome: home)
     }
 
@@ -60,7 +60,7 @@ import Testing
             updated_at: 2026-08-05T10:09:00.000Z
             """
         )
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         let files = try #require(scanner.enumerateFiles())
         #expect(files.count == 1)
         let record = try #require(scanner.parse(files[0]).record)
@@ -80,7 +80,7 @@ import Testing
         let home = try TestSupport.makeTempDir()
         let dir = home.appendingPathComponent("session-state/\(Self.uuid)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         #expect(scanner.enumerateFiles() == [])
         #expect(scanner.parse(ScannedFile(path: dir.appendingPathComponent("events.jsonl").path, mtime: Date(), size: 0)).record == nil)
     }
@@ -88,7 +88,7 @@ import Testing
     @Test func emptyEventsFileIsUnusableNotIndexed() throws {
         let home = try TestSupport.makeTempDir()
         let events = try writeSession(home: home, events: "")
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         let file = try #require(scanner.enumerateFiles()?.first)
         #expect(file.path == events.path)
         #expect(scanner.parse(file).record == nil)
@@ -97,7 +97,7 @@ import Testing
     @Test func truncatedJSONLWithoutStartIsUnusable() throws {
         let home = try TestSupport.makeTempDir()
         _ = try writeSession(home: home, events: Self.userMessage("orphan prompt") + "\n")
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         let file = try #require(scanner.enumerateFiles()?.first)
         #expect(scanner.parse(file).record == nil)
     }
@@ -108,14 +108,14 @@ import Testing
             home: home,
             events: String(Self.sessionStart(version: 99).prefix(120)),
             workspace: "id: \(Self.uuid)\ncwd: /tmp/copilot-proj\n")
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         let file = try #require(scanner.enumerateFiles()?.first)
         #expect(scanner.parse(file).record == nil)
 
         let home2 = try TestSupport.makeTempDir()
         _ = try writeSession(home: home2, events: Self.sessionStart(version: 99) + "\n")
-        let driftFile = try #require(scanner(home: home2).enumerateFiles()?.first)
-        #expect(scanner(home: home2).parse(driftFile).record == nil)
+        let driftFile = try #require(makeScanner(home: home2).enumerateFiles()?.first)
+        #expect(makeScanner(home: home2).parse(driftFile).record == nil)
     }
 
     @Test func privacyExcludesAssistantAndHonorsLaterPromptOptIn() throws {
@@ -129,7 +129,7 @@ import Testing
                 Self.userMessage("later prompt one"),
             ].joined(separator: "\n") + "\n"
         )
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         let file = try #require(scanner.enumerateFiles()?.first)
         let record = try #require(scanner.parse(file, includeLaterPrompts: true).record)
         #expect(record.laterPromptSnippets == ["later prompt one"])
@@ -260,7 +260,7 @@ import Testing
         let home = try TestSupport.makeTempDir()
         let root = home.appendingPathComponent("session-state")
         try Data().write(to: root)
-        let scanner = scanner(home: home)
+        let scanner = makeScanner(home: home)
         #expect(scanner.enumerateFiles() == nil)
     }
 
