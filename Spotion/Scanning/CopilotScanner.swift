@@ -18,9 +18,12 @@ struct CopilotScanner: SessionScanner {
     func enumerateFiles() -> [ScannedFile]? {
         let fm = FileManager.default
         var isDirectory: ObjCBool = false
-        guard fm.fileExists(atPath: sessionStateRoot.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else {
+        guard fm.fileExists(atPath: sessionStateRoot.path, isDirectory: &isDirectory) else {
             return []
+        }
+        guard isDirectory.boolValue else {
+            // Root present but not a directory: do not treat as legitimately empty.
+            return nil
         }
         guard let entries = try? fm.contentsOfDirectory(
             at: sessionStateRoot,

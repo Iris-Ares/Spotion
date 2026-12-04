@@ -90,7 +90,10 @@ import Testing
         let events = try writeSession(home: home, events: "")
         let scanner = makeScanner(home: home)
         let file = try #require(scanner.enumerateFiles()?.first)
-        #expect(file.path == events.path)
+        #expect(
+            URL(fileURLWithPath: file.path).standardizedFileURL
+                == URL(fileURLWithPath: events.path).standardizedFileURL
+        )
         #expect(scanner.parse(file).record == nil)
     }
 
